@@ -1,28 +1,24 @@
-import { useEffect, useRef } from "react";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
+import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 
 export default function Map({ center, places }) {
-  const mapRef = useRef(null);
+  const mapStyle = { height: "500px", width: "100%" };
 
-  useEffect(() => {
-    if (!mapRef.current) {
-      mapRef.current = L.map("map").setView([center.lat, center.lon], 13);
+  return (
+    <MapContainer
+      center={[center.lat, center.lon]}
+      zoom={15}
+      style={mapStyle}
+    >
+      <TileLayer
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution="&copy; OpenStreetMap contributors"
+      />
 
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution:
-          '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      }).addTo(mapRef.current);
-    } else {
-      mapRef.current.setView([center.lat, center.lon], 13);
-    }
-
-    // Add markers for places
-    places.forEach((p) => {
-      L.marker([p.lat, p.lon]).addTo(mapRef.current).bindPopup(p.name);
-    });
-  }, [center, places]);
-
-  return <div id="map" style={{ height: "500px", width: "100%" }}></div>;
+      {places.map((place, idx) => (
+        <Marker key={idx} position={[place.lat, place.lon]}>
+          <Popup>{place.name || "Unnamed place"}</Popup>
+        </Marker>
+      ))}
+    </MapContainer>
+  );
 }
